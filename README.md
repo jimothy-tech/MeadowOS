@@ -10,6 +10,19 @@ To check manually, use `sudo apt update` and `apt policy meadowos-desktop`. To u
 
 The archive public key in `tools/meadowos-archive.asc` has fingerprint `E35E 28DC 0E77 1733 E481 2043 6AB5 588C B8DC D4C2`. APT restricts trust to the configured source using `Signed-By`. See [Publishing updates](UPDATES.md).
 
+## Prepare a laptop image
+
+After building the VM and checking out the signed `updates` branch as described in [UPDATES.md](UPDATES.md), run the following on a Manjaro desktop with `mkpasswd`, Zenity and GnuPG installed. The example capacity is in bytes; use the exact capacity of the destination with 512-byte logical sectors.
+
+```sh
+python3 tools/laptop.py 250059350016 --trial
+python3 tools/test_laptop.py --trial
+```
+
+Run both commands without `--trial` for a private image. Enter a password twice locally for the `meadow` administrator. This sets up APT, enables screen locking defaults, expands ext4, adds 4 GiB of swap and installs signed x86-64 UEFI fallback boot files. The timezone defaults to America/New_York. The boot test uses a disposable SATA VM with fresh UEFI variables and stops at the login screen.
+
+`work/laptop.qcow2` is an **unencrypted overlay** dependent on the original preview disk. Keep it private. These tools do not open a physical drive. The trial image has a random, discarded login and is only for boot testing.
+
 ## Local preview image
 
 `output/MeadowOS-0.6-amd64.qcow2` is an installed, UEFI-bootable x86-64 virtual disk based on Kubuntu 26.04.1 LTS. It contains Plasma 6.6.6, the Meadow SDDM greeter and look-and-feel package, a seasonal wallpaper, a pixel mailbox panel widget, Thunderbird and Firefox. The Ubuntu identity and package sources are retained for compatibility. This is a development image, not a physical-disk installer.
