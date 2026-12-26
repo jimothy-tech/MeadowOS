@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MeadowOS · Seasons</title>
+<style>
+/* COMPONENT_STYLES */
+html, body{width:100%;height:100%;background:#1d342c}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:auto}
+#frame{position:relative;overflow:hidden;flex:none}
+#screen{width:1920px;height:1080px;position:absolute;transform-origin:top left;isolation:isolate;overflow:hidden}
+.land{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+#garden{position:absolute;top:756px;left:450px;width:468px;height:192px;image-rendering:pixelated;cursor:pointer}
+#sky{pointer-events:none}
+#overlay{position:absolute;inset:0;pointer-events:none}
+#window{position:absolute;pointer-events:auto;cursor:pointer;image-rendering:pixelated}
+#window[data-kind=menu]{top:240px;left:0;width:684px;height:780px}
+#window[data-kind=files]{top:157px;left:146px;width:1124px;height:787px}
+.bar,.menu,.pinned:first-of-type{pointer-events:auto}
+.menu,.pinned[data-app=files]{cursor:pointer}
+.menu:hover,.pinned[data-app=files]:hover{background-color:var(--sage)}
+.menu:hover img,.pinned:hover img{transform:translateY(-3px)}
+#controls{padding:10px 12px;display:flex;justify-content:center;align-items:center;gap:7px;flex-wrap:wrap;color:#ffe9ca;font-size:15px}
+button{font:800 15px Nunito;cursor:pointer;border-radius:7px;border:1px solid var(--moss);background:var(--line);color:var(--cream);padding:7px 13px}
+button:hover{background:#4b694d}
+button[aria-pressed=true]{background:var(--sage);color:var(--ink);border-color:var(--pale)}
+#grow{color:#daf5ad;min-width:160px}
+#seasonButtons{display:flex;gap:5px}
+.brandmark{font:600 19px Pixel;display:flex;align-items:center;gap:8px;padding-right:12px}
+#screen .bar{z-index:2}
+#post,#inbox,#mailIcon{pointer-events:auto;cursor:pointer}
+#post{position:absolute;top:721px;left:1128px;width:96px;height:114px;outline-offset:5px}
+#post img{position:absolute;width:96px;height:114px}
+#post[data-unread="true"]:before{content:"";position:absolute;left:22px;bottom:122px;width:60px;height:48px;background:url(letter.png) center / contain no-repeat;image-rendering:pixelated;animation:bob 1.8s steps(5) infinite;filter:drop-shadow(0 4px 0 #52364942)}
+#post:hover{filter:drop-shadow(0 0 5px #fff6bc)}
+#mailIcon{position:relative;display:flex}
+#mailIcon[data-unread=true]:after{content:"";width:10px;height:10px;position:absolute;top:-3px;right:-4px;background:#f1696d;border:2px solid #713b4b;border-radius:100%}
+@keyframes bob{50%{transform:translateY(-9px)}}
+body.frozen #post:before{animation-play-state:paused}
+#inbox{right:25px;bottom:115px;width:536px;cursor:default;z-index:3;transform-origin:bottom right}
+#inbox:not([hidden]){animation:unfold .15s steps(4)}
+@keyframes unfold{from{transform:scale(.86);opacity:.65}}
+#inbox .surface{padding:0 5px 5px}
+#inbox .welcome{padding:17px 22px}
+#inbox button{font:800 18px Nunito;cursor:pointer;color:var(--ink)}
+#inbox .flat{border:0;background:transparent;padding:0 6px}
+#inbox .flat:hover{text-decoration:underline}
+#letters{padding:10px 20px;max-height:481px;overflow:auto}
+#inbox .letter{display:flex;align-items:center;text-align:left;gap:17px;background:transparent;padding:17px 7px;border:0;border-bottom:2px dashed var(--sep);width:100%;border-radius:0}
+#inbox .letter:hover{background:var(--pale)}
+#inbox .letter span{flex:1}
+#inbox .letter small{display:block;font:650 17px/1.4 Nunito;color:var(--muted)}
+#inbox .letter.unread:after{content:"";width:10px;height:10px;background:#ed7175;border-radius:50%;border:2px solid #8e4940}
+#inbox footer{padding:9px 19px 17px}
+@media(max-width:800px){button{padding:5px 8px;font-size:13px}.brandmark{display:none}}
+@media(prefers-reduced-motion:reduce){.pinned:hover img,.menu:hover img{transform:none}#post:before,#inbox:not([hidden]){animation:none}}
+</style>
+<div id="frame">
+  <main id="screen">
+    <img id="scenery" class="land" alt="A lakeside cottage, a kitchen garden and a bunny">
+    <img id="garden" alt="Advance garden growth" title="Click to grow the next stage">
+    <canvas id="sky" class="land" width="640" height="360"></canvas>
+    <div id="overlay">
+      <!-- DESKTOP -->
+      <div id="post" title="Open mailbox" tabindex="0" role="button" aria-label="Open mailbox"><img class="pixel" alt=""></div>
+      <canvas id="window" hidden></canvas>
+      <section class="panel" id="inbox" hidden>
+        <div class="rim"><div class="surface">
+          <div class="row welcome"><img class="pixel" width="50" src="letter.png" alt=""><span class="name">Mailbox</span><span class="spacer"></span><span id="count"></span><button id="close" class="btn" aria-label="Close mailbox">✕</button></div>
+          <div id="letters"></div>
+          <footer class="row"><button class="flat" id="test">+ Test letter</button><i class="spacer"></i><button id="read" class="btn">Mark all read</button></footer>
+        </div></div>
+      </section>
+    </div>
+  </main>
+</div>
+<nav id="controls" aria-label="Preview settings">
+  <span class="brandmark"><img class="pixel" width="28" src="sprout.png" alt=""> MeadowOS</span>
+  <span id="seasonButtons"><button>Spring</button><button>Summer</button><button>Autumn</button><button>Winter</button></span>
+  <button id="light">Night</button>
+  <button id="grow" title="Advance crop growth"></button>
+  <button id="mail">Mailbox</button>
+  <button id="motion">Pause</button>
+  <button id="hide">Hide UI</button>
+  <button id="full">Full screen</button>
+</nav>
+<script>
+// SIMULATION
+const art = /* ASSET_MAP */;
+const byId = id => document.getElementById(id);
+const screenArea=byId('screen'), overlay=byId('overlay'), pane=byId('window');
+const weather=byId('sky').getContext('2d');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const seasons=[...document.querySelectorAll('#seasonButtons button')];
+const crops=['Strawberries','Tomatoes','Pumpkins','Purple cabbage'];
+const phases=['Seeds','Sprouts','Leaves','Blossoms','Harvest'];
+const labels=['May 16','Jul 18','Oct 17','Jan 16'];
+const days=['Friday','Friday','Friday','Friday'];
+const params=new URLSearchParams(location.search);
+let season=Math.max(0,names.indexOf(params.get('season')));
+let night=params.has('night'), paused=reduced.matches||params.has('still');
+let elapsed=0, growth=paused?4:1, cycleTicks=0, timer;
+const menu=document.querySelector('.menu'), files=document.querySelector('.pinned');
+const inbox=byId('inbox');
+const letters=[
+    {icon:'letter',title:'Thunderbird · Lily',body:'Co-op tonight? I saved you a strawberry!',unread:true},
+    {icon:'satchel1',title:'Pictures',body:'A new screenshot is in your Pictures folder.',unread:true},
+    {icon:'firefox',title:'Firefox',body:'Your download is complete.',unread:false}
+];
+function paintInbox(){
+    const count=letters.filter(item=>item.unread).length;
+    byId('count').textContent=count?`${count} new`:'All read';
+    byId('post').dataset.unread=byId('mailIcon').dataset.unread=String(count>0);
+    byId('post').firstElementChild.src=art[count?'post-up':'post-down'];
+    byId('letters').replaceChildren(...letters.map(note=>{
+        const button=document.createElement('button');
+        button.className='letter'+(note.unread?' unread':'');
+        const stamp=new Image(48,48);
+        stamp.className='pixel';stamp.src=art[note.icon];stamp.alt='';
+        const text=document.createElement('span'),body=document.createElement('small');
+        text.textContent=note.title;body.textContent=note.body;
+        text.append(body);button.append(stamp,text);
+        button.onclick=()=>{note.unread=false;paintInbox()};
+        return button;
+    }));
+}
+function addLetter(title,body,icon){
+    letters.unshift({title,body,icon,unread:true});
+    letters.length=Math.min(letters.length,8);
+    paintInbox();
+}
+function toggleMail(){
+    if(shown)show('');
+    inbox.hidden=!inbox.hidden;
+}
+byId('post').onclick=byId('mail').onclick=byId('mailIcon').onclick=toggleMail;
+byId('post').onkeydown=event=>{if(event.key==='Enter'||event.key===' ')toggleMail()};
+byId('close').onclick=()=>inbox.hidden=true;
+byId('test').onclick=()=>addLetter('Thunderbird · Lily','See you in the meadow this evening!','letter');
+byId('read').onclick=()=>{letters.forEach(note=>note.unread=false);paintInbox()};
+paintInbox();
+files.dataset.app='files';
+menu.title='Preview the Start menu';
+files.title='Preview Files';
+
+function resize() {
+    const ctrl=byId('controls');
+    const scale=Math.min(innerWidth/1920,Math.max(1,innerHeight-ctrl.offsetHeight)/1080);
+    screenArea.style.transform=`scale(${scale})`;
+    byId('frame').style.width=1920*scale+'px';
+    byId('frame').style.height=1080*scale+'px';
+}
+window.addEventListener('resize',resize);
+new ResizeObserver(resize).observe(byId('controls'));
+resize();
+
+function base() {return names[season]+(night?'-night':'')}
+function tripTime() { return growth===4 ? cycleTicks/4-1 : -1; }
+function field() {
+    byId('garden').src=art[base()+'-'+gardenFrame(growth,tripTime())];
+    byId('grow').textContent=crops[season]+' · '+(growth+1)+'/5';
+    byId('grow').title=phases[growth]+' — click to grow';
+}
+function nextStage() {
+    cycleTicks=0;
+    growth=(growth+1)%5;
+    field();
+    draw(weather,names[season],night,elapsed,tripTime());
+}
+function updateScene() {
+    seasons.forEach((btn,i)=>btn.setAttribute('aria-pressed',i===season));
+    byId('light').setAttribute('aria-pressed',night);
+    byId('scenery').src=art[base()];
+    document.querySelector('.today').textContent=days[season]+', '+labels[season];
+    const time=night?'9:41':'4:32';
+    document.querySelector('.bigtime').innerHTML=time+' <small>PM</small>';
+    document.querySelector('.time').innerHTML=`<b>${time} PM</b>Fri, ${labels[season]}`;
+    const temp=[23,28,15,-2][season]-(night?6:0);
+    document.querySelector('.sky').innerHTML=`<img class="pixel" width="64" height="64" src="${art[night?'moon':'weather']}" alt="">${temp}°C`;
+    field();
+    draw(weather,names[season],night,elapsed,tripTime());
+}
+// A single four-Hz wakeup for the simulation. Stop completely in background tabs.
+function playback() {
+    clearInterval(timer);
+    document.body.classList.toggle('frozen',paused||document.hidden);
+    byId('motion').textContent=paused?'Play':'Pause';
+    if (!paused&&!document.hidden) timer=setInterval(()=>{
+        elapsed+=.25;
+        const oldFrame=gardenFrame(growth,tripTime());
+        if (++cycleTicks===(growth===4 ? (tripSeconds+1)*4 : 20)) nextStage();
+        else if (oldFrame!==gardenFrame(growth,tripTime())) field();
+        draw(weather,names[season],night,elapsed,tripTime());
+    },250);
+}
+document.addEventListener('visibilitychange', playback);
+seasons.forEach((btn,i)=>btn.onclick=()=>{season=i;updateScene()});
+byId('light').onclick=()=>{night=!night;updateScene()};
+byId('grow').onclick=byId('garden').onclick=nextStage;
+byId('motion').onclick=()=>{paused=!paused;playback()};
+byId('hide').onclick=()=>{
+    overlay.hidden=!overlay.hidden;
+    byId('hide').textContent=overlay.hidden?'Show UI':'Hide UI';
+};
+byId('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():byId('frame').requestFullscreen();
+document.addEventListener('fullscreenchange',resize);
+
+// Only the window is resampled. A handful of nearest-neighbour frames, then no work.
+const windows={};
+for(const kind of ['menu','files']) {
+    const img=new Image();
+    img.src=art[kind];
+    windows[kind]=img;
+}
+let shown='', changeId=0;
+async function show(kind) {
+    inbox.hidden=true;
+    const previous=shown;
+    shown=kind;
+    const id=++changeId;
+    menu.classList.toggle('selected',kind==='menu');
+    files.classList.toggle('active',kind==='files');
+    if(!kind&&!previous) {pane.hidden=true;return}
+    const image=windows[kind||previous];
+    await image.decode();
+    if(id!==changeId)return;
+    pane.dataset.kind=kind||previous;
+    pane.hidden=false;
+    const frames=reduced.matches?[1]:(kind?[20,12,7,4,2,1]:[2,4,7,12,20]);
+    function step() {
+        if(id!==changeId)return;
+        if(!frames.length){pane.hidden=!kind;return}
+        const size=frames.shift();
+        pane.width=Math.round(image.width/size);
+        pane.height=Math.round(image.height/size);
+        const ctx=pane.getContext('2d');
+        ctx.imageSmoothingEnabled=false;
+        ctx.drawImage(image,0,0,pane.width,pane.height);
+        if(frames.length||!kind)setTimeout(step,32);
+    }
+    step();
+}
+menu.onclick=()=>show(shown==='menu'?'':'menu');
+files.onclick=()=>show(shown==='files'?'':'files');
+byId('scenery').onclick=()=>show('');
+pane.onclick=e=>{
+    const r=pane.getBoundingClientRect();
+    const x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+    if(shown==='menu' && x>.24&&x<.46&&y>.42&&y<.63)show('files');
+    else show('');
+};
+window.addEventListener('keydown',event=>{
+    if(event.key==='Escape')show('');
+    if(event.key==='m')menu.click();
+    if(event.key==='f')files.click();
+    if(event.key==='n')byId('light').click();
+    if(event.key==='g')nextStage();
+    if(event.key==='h')byId('hide').click();
+    if(event.key==='b')toggleMail();
+    if(/^[1-4]$/.test(event.key))seasons[Number(event.key)-1].click();
+});
+updateScene();
+playback();
+</script></html>

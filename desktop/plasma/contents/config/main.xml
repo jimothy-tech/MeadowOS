@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0">
+    <kcfgfile name=""/>
+    <group name="General">
+        <entry name="Season" type="Int"><default>0</default></entry>
+        <entry name="Southern" type="Bool"><default>false</default></entry>
+        <entry name="Light" type="Int"><default>0</default></entry>
+        <entry name="Motion" type="Int"><default>3</default></entry>
+        <entry name="Growth" type="Int"><default>0</default></entry>
+        <entry name="PauseCovered" type="Bool"><default>true</default></entry>
+        <entry name="Mailbox" type="Bool"><default>true</default></entry>
+        <entry name="CalendarCard" type="Bool"><default>false</default></entry>
+    </group>
+</kcfg>

@@ -1,0 +1,14 @@
+{
+    "KPackageStructure": "Plasma/Wallpaper",
+    "KPlugin": {
+        "Id": "org.meadowos.seasons",
+        "Name": "Meadow Seasons",
+        "Description": "A quiet pixel lake with a kitchen garden, seasonal weather and fireflies",
+        "Version": "1.0.0",
+        "License": "MIT",
+        "Authors": [{"Name": "MeadowOS"}],
+        "Icon": "weather-clear"
+    },
+    "X-KDE-ParentApp": "org.kde.plasmashell",
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

@@ -1,0 +1,7 @@
+Package: meadowos-desktop
+Pin: release o=MeadowOS
+Pin-Priority: 500
+
+Package: *
+Pin: origin "raw.githubusercontent.com"
+Pin-Priority: -1

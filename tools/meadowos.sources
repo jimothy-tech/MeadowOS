@@ -1,0 +1,5 @@
+Types: deb
+URIs: https://raw.githubusercontent.com/jimothy-tech/MeadowOS/updates/
+Suites: ./
+Architectures: amd64
+Signed-By: /usr/share/keyrings/meadowos-archive.asc

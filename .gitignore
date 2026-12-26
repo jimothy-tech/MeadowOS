@@ -1,0 +1,16 @@
+/work/
+/output/
+/cache/
+/*.png
+/MeadowOS-Seasons.html
+/Meadow-Seasons.plasmoid
+__pycache__/
+*.pyc
+*.qcow2
+*.img
+*.iso
+*.log
+/desktop/qt-check.png
+*.key
+*.pem
+.env

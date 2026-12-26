@@ -1,0 +1,16 @@
+{
+    "KPackageStructure": "KWin/Effect",
+    "KPlugin": {
+        "Id": "meadow_pixel_drift",
+        "Name": "Meadow Pixel Drift",
+        "Description": "A flock of pixel fragments follows the path you drag and reassembles when motion stops.",
+        "Category": "Appearance",
+        "Icon": "meadow-sunflower",
+        "Authors": [{"Name": "MeadowOS"}],
+        "Version": "1.2",
+        "EnabledByDefault": false
+    },
+    "X-Plasma-API": "javascript",
+    "X-Plasma-MainScript": "code/main.js",
+    "X-KDE-Ordering": "61"
+}
