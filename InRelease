@@ -1,0 +1,19 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA256
+
+Origin: MeadowOS
+Label: MeadowOS
+Date: Sat, 26 Dec 2026 03:02:18 GMT
+Architectures: amd64 all
+Acquire-By-Hash: yes
+SHA256:
+ e54937b7dcdacadce0b1a3f39b466b5d1cdf7fc62d30dfabdfdcb5ef37600cbc 532 Packages
+ d2e9d1b0d834e060014b908eae74f26838e75d35e48657be367fe54ea2924097 378 Packages.gz
+
+-----BEGIN PGP SIGNATURE-----
+
+iHUEARYIAB0WIQTjXijcDncXM+SBIENqtViMuNzUwgUCay8uOgAKCRBqtViMuNzU
+wt91AP9T9z5YiXqaLlltv0USsi8wbpc3jJqGfOvYmAR+TgtUPgD/emyNQeVQ5sa/
+OYphSOTpI/MqeVQjEaByghum1CMKgwM=
+=TOhH
+-----END PGP SIGNATURE-----

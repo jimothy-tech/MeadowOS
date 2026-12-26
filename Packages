@@ -1,0 +1,14 @@
+Package: meadowos-desktop
+Version: 0.6.0-1
+Architecture: all
+Section: kde
+Priority: optional
+Maintainer: MeadowOS <89884624+jimothy-tech@users.noreply.github.com>
+Depends: plasma-workspace (>= 6), sddm, plasma-discover
+Homepage: https://github.com/jimothy-tech/MeadowOS
+Description: MeadowOS desktop, seasonal wallpaper, mailbox and Pixel Drift
+ Shared Plasma assets for MeadowOS on Kubuntu 26.04 LTS.
+Filename: meadowos-desktop_0.6.0-1_all.deb
+Size: 880764
+SHA256: 1a62b45a09a2fd9d454e97bc9fc1e2f2db5c6b8cbbcaaab005f3bbb6e8ea15ee
+
